@@ -50,7 +50,8 @@ function ShellIcon({ name, size = 20 }) {
 }
 
 // The primary destinations sit beside desktop search and in the mobile tab bar.
-const HOME_FEED_PATH = '/?feed=feed&all=1';
+const HOME_FEED_PATH = '/?feed=ufi';
+const ALL_FEED_PATH = '/?feed=feed&all=1';
 
 const NAV = [
   { to: HOME_FEED_PATH,  icon: 'home',           label: 'Home'         },
@@ -448,7 +449,7 @@ function PersonalLayout({ children, wide = false, feedSearch, hideSearch = false
     const next = HOME_VIEW_MODES.has(feed) ? feed : 'feed';
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    navigate(next === 'feed' ? HOME_FEED_PATH : `/?feed=${encodeURIComponent(next)}`, {
+    navigate(next === 'feed' ? ALL_FEED_PATH : `/?feed=${encodeURIComponent(next)}`, {
       state: { refreshHomeAt: Date.now(), rememberHomeFeed: true },
     });
   }
@@ -613,7 +614,7 @@ function PersonalLayout({ children, wide = false, feedSearch, hideSearch = false
             <nav className="global-primary-nav" aria-label="Main navigation">
               {NAV.map(({ to, icon, label }) => <NavLink key={to} to={to} end={icon === 'home'}
                 aria-label={label} title={label} onClick={icon === 'home' ? handleAllFeedHomeClick : closeMobileOverlays}
-                className={({ isActive }) => `global-primary-link${(icon === 'home' ? isHomeFeedRoute && mobileFeedMode === 'feed' : isActive) ? ' active' : ''}`}>
+                className={({ isActive }) => `global-primary-link${(icon === 'home' ? isHomeFeedRoute && mobileFeedMode === 'ufi' : isActive) ? ' active' : ''}`}>
                 <ShellIcon name={icon} size={18} />
               </NavLink>)}
             </nav>
@@ -821,7 +822,7 @@ function PersonalLayout({ children, wide = false, feedSearch, hideSearch = false
             ) : (
               <>
                 <nav key={String(mobileMenuOpen)} className="mobile-feed-drawer-feeds" aria-label="Feeds">
-              <button type="button" className={`mobile-command-menu-item${isHomeFeedRoute && mobileFeedMode === 'ufi' ? ' active' : ''}`} aria-pressed={isHomeFeedRoute && mobileFeedMode === 'ufi'} onClick={() => selectMobileFeed('ufi')}>
+              <button type="button" className={`mobile-command-menu-item${isHomeFeedRoute && mobileFeedMode === 'feed' ? ' active' : ''}`} aria-pressed={isHomeFeedRoute && mobileFeedMode === 'feed'} onClick={() => selectMobileFeed('feed')}>
                 <ShellIcon name="posts" size={18} />
                 UFI
               </button>
@@ -897,7 +898,7 @@ function PersonalLayout({ children, wide = false, feedSearch, hideSearch = false
                 : undefined}
             className={({ isActive }) => {
               const active = icon === 'home'
-                ? isHomeFeedRoute && mobileFeedMode === 'feed'
+                ? isHomeFeedRoute && mobileFeedMode === 'ufi'
                 : feed
                   ? isHomeFeedRoute && mobileFeedMode === feed
                   : isActive;
