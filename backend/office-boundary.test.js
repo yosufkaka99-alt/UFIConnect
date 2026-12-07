@@ -65,3 +65,30 @@ test('Office operator endpoints accept the dedicated Office credential, not a me
     assert.notEqual(response.status, 503, path);
   }
 });
+
+
+test('Pip Media Studio is not exposed as a public member feature', async t => {
+  const app = await createAppHarness({ connected: true, env: { OFFICE_TOKEN: officeToken, PIP_STUDIO_API_KEY: 'synthetic-pip-media-key-for-tests-only' } });
+  t.after(() => app.close());
+  app.seedUser(member('pip-member', { plan: 'pro' }));
+  const memberToken = app.token('pip-member');
+  for (const [method, path] of [
+    ['GET', '/pip/studio'],
+    ['POST', '/pip/studio/projects'],
+    ['POST', '/pip/studio/content-draft'],
+  ]) {
+    const response = await app.request(path, {
+      method,
+      headers: { authorization: `Bearer ${memberToken}` },
+      ...(method === 'POST' ? { body: {} } : {}),
+    });
+    assert.equal(response.status, 404, `${method} ${path}`);
+  }
+});
+
+test('Pip Media Studio server integration remains credential-gated', async t => {
+  const app = await createAppHarness({ connected: true, env: { OFFICE_TOKEN: officeToken, PIP_STUDIO_API_KEY: 'synthetic-pip-media-key-for-tests-only' } });
+  t.after(() => app.close());
+  const response = await app.request('/api/pip/studio');
+  assert.equal(response.status, 401);
+});
