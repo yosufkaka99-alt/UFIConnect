@@ -26929,13 +26929,10 @@ const officeStudioKeys = createOfficeAIStudioKeys({ db, env: officeProviderEnv,
 app.get('/office/ai/studio/keys', requireOfficeToken, requireOfficeAIRuntime, officeStudioKeys.list);
 app.post('/office/ai/studio/keys', requireOfficeToken, requireOfficeAIRuntime, officeStudioKeys.create);
 app.delete('/office/ai/studio/keys/:id', requireOfficeToken, requireOfficeAIRuntime, officeStudioKeys.revoke);
-const requirePipMediaMember = async (req, res, next) => {
-  const user = await getUser(req.user.id);
-  if (!user || user.plan === 'free') return res.status(403).json({ error: 'AI content and media generation require a Pro plan.' });
-  return next();
-};
-for (const [base, access] of [['/api/pip/studio', [officeStudioKeys.authenticateServer]],
-  ['/pip/studio', [authenticate, requirePipMediaMember, officeStudioKeys.authenticateMember]]]) {
+// Media Studio is an Office capability, not a public member feature.
+// Keep only the server-to-server integration route; its bearer key must stay
+// on an Office-controlled server and the end-user identity is supplied there.
+for (const [base, access] of [['/api/pip/studio', [officeStudioKeys.authenticateServer]]]) {
   app.get(base, requireOfficeAIRuntime, ...access, officeStudioKeys.route('list'));
   app.post(base + '/projects', requireOfficeAIRuntime, ...access, officeStudioKeys.route('create'));
   app.get(base + '/projects/:id', requireOfficeAIRuntime, ...access, officeStudioKeys.route('detail'));
